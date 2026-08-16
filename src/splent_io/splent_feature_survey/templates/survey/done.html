@@ -1,0 +1,13 @@
+{% extends "public_base.html" %}
+{% block title %}{{ _('Thank you') }} — {{ site.name }}{% endblock %}
+{% block hero %}{{ render_block('hero', eyebrow=_('Questionnaire'), title=survey.title) }}{% endblock %}
+{% block content %}
+<div class="container section survey survey--done">
+    {% if survey.thank_you %}
+    <div class="prose">{{ survey.thank_you | safe }}</div>
+    {% else %}
+    <p class="survey__thanks">{{ _('Thank you. Your answers have been recorded.') }}</p>
+    {% endif %}
+    <p><a class="btn btn-ghost" href="/">← {{ _('Back to the site') }}</a></p>
+</div>
+{% endblock %}

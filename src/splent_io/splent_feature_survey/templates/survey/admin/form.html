@@ -1,0 +1,31 @@
+{% extends "base_template.html" %}
+{% block title %}{{ _('Edit survey') if survey else _('New survey') }}{% endblock %}
+{% block content %}
+<div class="d-flex flex-column align-items-start gap-2 mb-4">
+    <a href="{{ url_for('survey.admin_index') }}" class="btn btn-outline-secondary btn-sm">← {{ _('All surveys') }}</a>
+    <h1 class="h3 mb-0">{{ _('Edit survey') if survey else _('New survey') }}</h1>
+</div>
+<form method="POST" class="card">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <div class="card-body">
+        <div class="mb-3"><label class="form-label">{{ _('Title') }} *</label>
+            <input name="title" class="form-control" required value="{{ survey.title if survey else '' }}"></div>
+        <div class="mb-3"><label class="form-label">{{ _('Intro') }}</label>
+            <textarea name="intro" class="form-control" rows="3" placeholder="{{ _('Shown above the questions. HTML allowed.') }}">{{ survey.intro if survey else '' }}</textarea></div>
+        <div class="mb-3"><label class="form-label">{{ _('Thank-you message') }}</label>
+            <textarea name="thank_you" class="form-control" rows="2" placeholder="{{ _('Shown after submitting.') }}">{{ survey.thank_you if survey else '' }}</textarea></div>
+        <div class="row g-3">
+            <div class="col-md-6"><label class="form-label">{{ _('Closes at') }}</label>
+                <input name="closes_at" type="datetime-local" class="form-control" value="{{ survey.closes_at.strftime('%Y-%m-%dT%H:%M') if survey and survey.closes_at else '' }}">
+                <div class="form-text">{{ _('After this the form is read-only. Empty = always open.') }}</div></div>
+            <div class="col-md-6 d-flex align-items-end"><div class="form-check">
+                <input class="form-check-input" type="checkbox" name="published" id="pub" {{ 'checked' if (survey.published if survey else True) else '' }}>
+                <label class="form-check-label" for="pub">{{ _('Published') }}</label></div></div>
+        </div>
+    </div>
+    <div class="card-footer text-end">
+        <a href="{{ url_for('survey.admin_index') }}" class="btn btn-link text-muted">{{ _('Cancel') }}</a>
+        <button class="btn btn-primary" type="submit">{{ _('Save') if survey else _('Create') }}</button>
+    </div>
+</form>
+{% endblock %}

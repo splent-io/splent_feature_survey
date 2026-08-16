@@ -1,0 +1,19 @@
+"""Sidebar link to the survey manager (the WordPress-plugin pattern)."""
+
+from flask import request, url_for
+
+from splent_framework.hooks.template_hooks import register_template_hook
+
+
+def surveys_admin_link():
+    active = "active" if request.endpoint and request.endpoint.startswith("survey.admin") else ""
+    return (
+        f'<li class="sidebar-item {active}">'
+        f'<a class="sidebar-link" href="{url_for("survey.admin_index")}">'
+        '<i class="align-middle" data-feather="clipboard"></i> '
+        '<span class="align-middle">Surveys</span>'
+        "</a></li>"
+    )
+
+
+register_template_hook("layout.authenticated_sidebar", surveys_admin_link)

@@ -1,0 +1,29 @@
+{% extends "public_base.html" %}
+
+{% block title %}{{ survey.title }} — {{ site.name }}{% endblock %}
+
+{% block hero %}
+    {{ render_block('hero', eyebrow=_('Questionnaire'), title=survey.title) }}
+{% endblock %}
+
+{% block content %}
+<div class="container section survey">
+    {% if survey.intro %}<div class="prose survey__intro">{{ survey.intro | safe }}</div>{% endif %}
+
+    {% if closed %}
+    <p class="survey__closed">{{ _('This questionnaire is closed. Thank you for your interest.') }}</p>
+    {% else %}
+    {% if errors %}<p class="survey__error">{{ _('Please answer every required question.') }}</p>{% endif %}
+    <form method="POST" class="survey__form" novalidate>
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        {% for section, questions in sections %}
+        <fieldset class="survey-section">
+            {% if section %}<legend class="survey-section__title">{{ section }}</legend>{% endif %}
+            {% for q in questions %}{% include "survey/_field.html" %}{% endfor %}
+        </fieldset>
+        {% endfor %}
+        <p class="survey__actions"><button class="btn btn-primary" type="submit">{{ _('Submit') }}</button></p>
+    </form>
+    {% endif %}
+</div>
+{% endblock %}

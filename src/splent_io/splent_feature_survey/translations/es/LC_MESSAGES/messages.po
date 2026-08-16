@@ -1,0 +1,260 @@
+# Spanish translations for PROJECT.
+# Copyright (C) 2026 ORGANIZATION
+# This file is distributed under the same license as the PROJECT project.
+# FIRST AUTHOR <EMAIL@ADDRESS>, 2026.
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: PROJECT VERSION\n"
+"Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
+"POT-Creation-Date: 2026-08-16 18:40+0000\n"
+"PO-Revision-Date: 2026-08-16 18:40+0000\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language: es\n"
+"Language-Team: es <LL@li.org>\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Generated-By: Babel 2.18.0\n"
+
+#: src/splent_io/splent_feature_survey/templates/survey/_field.html:26
+msgid "Yes"
+msgstr "Sí"
+
+#: src/splent_io/splent_feature_survey/templates/survey/_field.html:27
+msgid "No"
+msgstr "No"
+
+#: src/splent_io/splent_feature_survey/templates/survey/done.html:2
+msgid "Thank you"
+msgstr "Gracias"
+
+#: src/splent_io/splent_feature_survey/templates/survey/done.html:3
+#: src/splent_io/splent_feature_survey/templates/survey/fill.html:6
+msgid "Questionnaire"
+msgstr "Cuestionario"
+
+#: src/splent_io/splent_feature_survey/templates/survey/done.html:9
+msgid "Thank you. Your answers have been recorded."
+msgstr "Gracias. Tus respuestas se han registrado."
+
+#: src/splent_io/splent_feature_survey/templates/survey/done.html:11
+msgid "Back to the site"
+msgstr "Volver al sitio"
+
+#: src/splent_io/splent_feature_survey/templates/survey/fill.html:14
+msgid "This questionnaire is closed. Thank you for your interest."
+msgstr "Este cuestionario está cerrado. Gracias por tu interés."
+
+#: src/splent_io/splent_feature_survey/templates/survey/fill.html:16
+msgid "Please answer every required question."
+msgstr "Por favor, responde a todas las preguntas obligatorias."
+
+#: src/splent_io/splent_feature_survey/templates/survey/fill.html:25
+msgid "Submit"
+msgstr "Enviar"
+
+#: src/splent_io/splent_feature_survey/templates/survey/admin/_qform.html:6
+msgid "Type"
+msgstr "Tipo"
+
+#: src/splent_io/splent_feature_survey/templates/survey/admin/_qform.html:12
+msgid "Section (optional)"
+msgstr "Sección (opcional)"
+
+#: src/splent_io/splent_feature_survey/templates/survey/admin/_qform.html:13
+msgid "Group heading"
+msgstr "Encabezado de sección"
+
+#: src/splent_io/splent_feature_survey/templates/survey/admin/_qform.html:17
+msgid "Required"
+msgstr "Obligatoria"
+
+#: src/splent_io/splent_feature_survey/templates/survey/admin/_qform.html:20
+msgid "Question"
+msgstr "Pregunta"
+
+#: src/splent_io/splent_feature_survey/templates/survey/admin/_qform.html:24
+msgid "Help text (optional)"
+msgstr "Texto de ayuda (opcional)"
+
+#: src/splent_io/splent_feature_survey/templates/survey/admin/_qform.html:28
+msgid "Scale"
+msgstr "Escala"
+
+#: src/splent_io/splent_feature_survey/templates/survey/admin/_qform.html:33
+msgid "low label"
+msgstr "etiqueta baja"
+
+#: src/splent_io/splent_feature_survey/templates/survey/admin/_qform.html:34
+msgid "high label"
+msgstr "etiqueta alta"
+
+#: src/splent_io/splent_feature_survey/templates/survey/admin/_qform.html:38
+msgid "Choices (one per line)"
+msgstr "Opciones (una por línea)"
+
+#: src/splent_io/splent_feature_survey/templates/survey/admin/form.html:2
+#: src/splent_io/splent_feature_survey/templates/survey/admin/form.html:6
+msgid "Edit survey"
+msgstr "Editar encuesta"
+
+#: src/splent_io/splent_feature_survey/templates/survey/admin/form.html:2
+#: src/splent_io/splent_feature_survey/templates/survey/admin/form.html:6
+#: src/splent_io/splent_feature_survey/templates/survey/admin/list.html:6
+msgid "New survey"
+msgstr "Nueva encuesta"
+
+#: src/splent_io/splent_feature_survey/templates/survey/admin/form.html:5
+#: src/splent_io/splent_feature_survey/templates/survey/admin/questions.html:5
+#: src/splent_io/splent_feature_survey/templates/survey/admin/responses.html:5
+msgid "All surveys"
+msgstr "Todas las encuestas"
+
+#: src/splent_io/splent_feature_survey/templates/survey/admin/form.html:11
+msgid "Title"
+msgstr "Título"
+
+#: src/splent_io/splent_feature_survey/templates/survey/admin/form.html:13
+msgid "Intro"
+msgstr "Introducción"
+
+#: src/splent_io/splent_feature_survey/templates/survey/admin/form.html:14
+msgid "Shown above the questions. HTML allowed."
+msgstr "Se muestra encima de las preguntas. Admite HTML."
+
+#: src/splent_io/splent_feature_survey/templates/survey/admin/form.html:15
+msgid "Thank-you message"
+msgstr "Mensaje de agradecimiento"
+
+#: src/splent_io/splent_feature_survey/templates/survey/admin/form.html:16
+msgid "Shown after submitting."
+msgstr "Se muestra tras enviar."
+
+#: src/splent_io/splent_feature_survey/templates/survey/admin/form.html:18
+msgid "Closes at"
+msgstr "Cierra el"
+
+#: src/splent_io/splent_feature_survey/templates/survey/admin/form.html:20
+msgid "After this the form is read-only. Empty = always open."
+msgstr "A partir de aquí el formulario es de solo lectura. Vacío = siempre abierto."
+
+#: src/splent_io/splent_feature_survey/templates/survey/admin/form.html:23
+msgid "Published"
+msgstr "Publicada"
+
+#: src/splent_io/splent_feature_survey/templates/survey/admin/form.html:27
+msgid "Cancel"
+msgstr "Cancelar"
+
+#: src/splent_io/splent_feature_survey/templates/survey/admin/form.html:28
+#: src/splent_io/splent_feature_survey/templates/survey/admin/questions.html:32
+msgid "Save"
+msgstr "Guardar"
+
+#: src/splent_io/splent_feature_survey/templates/survey/admin/form.html:28
+msgid "Create"
+msgstr "Crear"
+
+#: src/splent_io/splent_feature_survey/templates/survey/admin/list.html:2
+#: src/splent_io/splent_feature_survey/templates/survey/admin/list.html:5
+msgid "Surveys"
+msgstr "Encuestas"
+
+#: src/splent_io/splent_feature_survey/templates/survey/admin/list.html:5
+msgid "Questionnaires and their responses."
+msgstr "Cuestionarios y sus respuestas."
+
+#: src/splent_io/splent_feature_survey/templates/survey/admin/list.html:10
+msgid "Survey"
+msgstr "Encuesta"
+
+#: src/splent_io/splent_feature_survey/templates/survey/admin/list.html:10
+#: src/splent_io/splent_feature_survey/templates/survey/admin/list.html:20
+#: src/splent_io/splent_feature_survey/templates/survey/admin/questions.html:2
+msgid "Questions"
+msgstr "Preguntas"
+
+#: src/splent_io/splent_feature_survey/templates/survey/admin/list.html:10
+#: src/splent_io/splent_feature_survey/templates/survey/admin/list.html:19
+#: src/splent_io/splent_feature_survey/templates/survey/admin/responses.html:2
+msgid "Responses"
+msgstr "Respuestas"
+
+#: src/splent_io/splent_feature_survey/templates/survey/admin/list.html:14
+msgid "draft"
+msgstr "borrador"
+
+#: src/splent_io/splent_feature_survey/templates/survey/admin/list.html:21
+msgid "Settings"
+msgstr "Ajustes"
+
+#: src/splent_io/splent_feature_survey/templates/survey/admin/list.html:22
+msgid "Delete this survey and all its responses?"
+msgstr "¿Eliminar esta encuesta y todas sus respuestas?"
+
+#: src/splent_io/splent_feature_survey/templates/survey/admin/list.html:28
+msgid "No surveys yet."
+msgstr "Aún no hay encuestas."
+
+#: src/splent_io/splent_feature_survey/templates/survey/admin/questions.html:6
+#, python-format
+msgid "Questions of %(t)s"
+msgstr "Preguntas de %(t)s"
+
+#: src/splent_io/splent_feature_survey/templates/survey/admin/questions.html:7
+msgid "Build the questionnaire. Preview it at"
+msgstr "Construye el cuestionario. Previsualízalo en"
+
+#: src/splent_io/splent_feature_survey/templates/survey/admin/questions.html:12
+msgid "Add a question"
+msgstr "Añadir una pregunta"
+
+#: src/splent_io/splent_feature_survey/templates/survey/admin/questions.html:17
+msgid "Add question"
+msgstr "Añadir pregunta"
+
+#: src/splent_io/splent_feature_survey/templates/survey/admin/questions.html:33
+msgid "Remove this question?"
+msgstr "¿Quitar esta pregunta?"
+
+#: src/splent_io/splent_feature_survey/templates/survey/admin/questions.html:35
+msgid "Remove"
+msgstr "Quitar"
+
+#: src/splent_io/splent_feature_survey/templates/survey/admin/questions.html:40
+msgid "No questions yet. Add the first one above."
+msgstr "Aún no hay preguntas. Añade la primera arriba."
+
+#: src/splent_io/splent_feature_survey/templates/survey/admin/responses.html:6
+#, python-format
+msgid "Responses to %(t)s"
+msgstr "Respuestas de %(t)s"
+
+#: src/splent_io/splent_feature_survey/templates/survey/admin/responses.html:7
+#, python-format
+msgid "%(n)d response"
+msgid_plural "%(n)d responses"
+msgstr[0] "%(n)d respuesta"
+msgstr[1] "%(n)d respuestas"
+
+#: src/splent_io/splent_feature_survey/templates/survey/admin/responses.html:13
+#, python-format
+msgid "%(n)d answer"
+msgid_plural "%(n)d answers"
+msgstr[0] "%(n)d respuesta"
+msgstr[1] "%(n)d respuestas"
+
+#: src/splent_io/splent_feature_survey/templates/survey/admin/responses.html:13
+msgid "average"
+msgstr "media"
+
+#: src/splent_io/splent_feature_survey/templates/survey/admin/responses.html:27
+msgid "No answers yet."
+msgstr "Aún no hay respuestas."
+
+#: src/splent_io/splent_feature_survey/templates/survey/admin/responses.html:32
+msgid "This survey has no questions yet."
+msgstr "Esta encuesta aún no tiene preguntas."
+
