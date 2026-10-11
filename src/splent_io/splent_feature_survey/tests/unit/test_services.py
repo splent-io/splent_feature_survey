@@ -10,7 +10,6 @@ def _q(qid, type="scale", section="", **o):
 
 
 def test_sections_preserve_order_and_group():
-    svc = SurveyService.__new__(SurveyService)
     survey = SimpleNamespace(
         questions=[_q(1, section="A"), _q(2, section="A"), _q(3, section="B")]
     )
