@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "splent_feature_survey"
-version = "0.0.1"
+version = "0.1.0"
 readme = "README.md"
 requires-python = ">=3.13"
 license = "LGPL-3.0-or-later"
@@ -25,20 +25,29 @@ exclude = ["*.tests", "*.tests.*"]
 [tool.splent]
 cli_version = "1.21.1"
 
+# ── Feature Contract (auto-generated) ────────────────────────────────────────
+# Do not edit manually — re-run `splent feature:contract --write` to refresh.
+# Preserved across refreshes: description, category, tags, env,
+# requires.features_manual (dependencies invisible to static analysis)
+# and provides.routes_manual (routes built from configuration at
+# registration time, which have no literal path to find in source).
 [tool.splent.contract]
 description = "Native questionnaires: a form builder (scale/text/choice questions), a public /survey/<slug> form, stored responses and admin aggregation"
 archetype = "full"
 
 [tool.splent.contract.provides]
 routes     = ["/admin/questions/<int:question_id>/delete", "/admin/questions/<int:question_id>/edit", "/admin/surveys", "/admin/surveys/<int:survey_id>/delete", "/admin/surveys/<int:survey_id>/edit", "/admin/surveys/<int:survey_id>/questions", "/admin/surveys/<int:survey_id>/questions/add", "/admin/surveys/<int:survey_id>/questions/reorder", "/admin/surveys/<int:survey_id>/responses", "/admin/surveys/new", "/survey/<slug>"]
-blueprints = []
-models     = ["Survey", "SurveyQuestion", "SurveyResponse", "SurveyAnswer"]
+blueprints = ["survey_bp"]
+models     = ["Survey", "SurveyAnswer", "SurveyQuestion", "SurveyResponse"]
 commands   = ["hello"]
 hooks      = ["layout.authenticated_sidebar"]
 services   = ["SurveyService"]
 signals    = []
 translations = ["en", "es"]
 docker     = []
+
+[tool.splent.contract.provides.commands_help]
+hello = { usage = "", help = "Example command \u2014 replace with your own." }
 
 [tool.splent.contract.requires]
 features = ["auth"]
@@ -48,9 +57,9 @@ signals  = []
 
 [tool.splent.contract.extensible]
 services  = ["SurveyService"]
-templates = ["survey/fill.html", "survey/done.html", "survey/admin/list.html", "survey/admin/form.html", "survey/admin/questions.html", "survey/admin/responses.html"]
-models    = ["Survey", "SurveyQuestion"]
+templates = ["survey/admin/form.html", "survey/admin/list.html", "survey/admin/questions.html", "survey/admin/responses.html", "survey/done.html", "survey/fill.html", "survey/index.html"]
+models    = ["Survey", "SurveyAnswer", "SurveyQuestion", "SurveyResponse"]
 hooks     = ["layout.authenticated_sidebar"]
-routes    = false
+routes    = true
 
 [tool.splent.config]
