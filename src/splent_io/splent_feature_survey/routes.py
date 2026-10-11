@@ -1,10 +1,13 @@
-import json
 
 from flask import abort, flash, redirect, render_template, request, url_for
 from flask_login import login_required
 
 from splent_io.splent_feature_survey import survey_bp
-from splent_io.splent_feature_survey.models import QUESTION_TYPES, Survey, SurveyQuestion
+from splent_io.splent_feature_survey.models import (
+    QUESTION_TYPES,
+    Survey,
+    SurveyQuestion,
+)
 from splent_framework.services.service_locator import service_proxy
 
 survey_service = service_proxy("SurveyService")
@@ -27,14 +30,21 @@ def fill(slug):
         if errors:
             flash("Please answer every required question.", "danger")
             return render_template(
-                "survey/fill.html", survey=survey, sections=survey_service.sections(survey),
-                errors=set(errors), values=request.form,
+                "survey/fill.html",
+                survey=survey,
+                sections=survey_service.sections(survey),
+                errors=set(errors),
+                values=request.form,
             )
         return render_template("survey/done.html", survey=survey)
 
     return render_template(
-        "survey/fill.html", survey=survey, sections=survey_service.sections(survey),
-        errors=set(), values={}, closed=not open_,
+        "survey/fill.html",
+        survey=survey,
+        sections=survey_service.sections(survey),
+        errors=set(),
+        values={},
+        closed=not open_,
     )
 
 
@@ -140,7 +150,9 @@ def _question_from_form(form):
             "max_label": (form.get("max_label") or "").strip(),
         }
     elif qtype in ("single", "multiple"):
-        choices = [c.strip() for c in (form.get("choices") or "").splitlines() if c.strip()]
+        choices = [
+            c.strip() for c in (form.get("choices") or "").splitlines() if c.strip()
+        ]
         options = {"choices": choices}
     return {
         "section": (form.get("section") or "").strip(),
@@ -156,7 +168,9 @@ def _question_from_form(form):
 @login_required
 def admin_questions(survey_id):
     survey = _survey_or_404(survey_id)
-    return render_template("survey/admin/questions.html", survey=survey, types=QUESTION_TYPES)
+    return render_template(
+        "survey/admin/questions.html", survey=survey, types=QUESTION_TYPES
+    )
 
 
 @survey_bp.route("/admin/surveys/<int:survey_id>/questions/add", methods=["POST"])

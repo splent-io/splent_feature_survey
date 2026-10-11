@@ -46,7 +46,10 @@ class SurveyQuestion(db.Model):
 
     id = db.Column(db.Integer, primary_key=True)
     survey_id = db.Column(
-        db.Integer, db.ForeignKey("survey.id", ondelete="CASCADE"), nullable=False, index=True
+        db.Integer,
+        db.ForeignKey("survey.id", ondelete="CASCADE"),
+        nullable=False,
+        index=True,
     )
     section = db.Column(db.String(255), default="")  # optional group heading
     prompt = db.Column(db.Text, nullable=False)
@@ -67,12 +70,18 @@ class SurveyResponse(db.Model):
 
     id = db.Column(db.Integer, primary_key=True)
     survey_id = db.Column(
-        db.Integer, db.ForeignKey("survey.id", ondelete="CASCADE"), nullable=False, index=True
+        db.Integer,
+        db.ForeignKey("survey.id", ondelete="CASCADE"),
+        nullable=False,
+        index=True,
     )
     submitted_at = db.Column(db.DateTime, default=datetime.utcnow, index=True)
 
     answers = db.relationship(
-        "SurveyAnswer", backref="response", cascade="all, delete-orphan", lazy="selectin"
+        "SurveyAnswer",
+        backref="response",
+        cascade="all, delete-orphan",
+        lazy="selectin",
     )
 
     def __repr__(self):
@@ -84,10 +93,16 @@ class SurveyAnswer(db.Model):
 
     id = db.Column(db.Integer, primary_key=True)
     response_id = db.Column(
-        db.Integer, db.ForeignKey("survey_response.id", ondelete="CASCADE"), nullable=False, index=True
+        db.Integer,
+        db.ForeignKey("survey_response.id", ondelete="CASCADE"),
+        nullable=False,
+        index=True,
     )
     question_id = db.Column(
-        db.Integer, db.ForeignKey("survey_question.id", ondelete="CASCADE"), nullable=False, index=True
+        db.Integer,
+        db.ForeignKey("survey_question.id", ondelete="CASCADE"),
+        nullable=False,
+        index=True,
     )
     # Text for single-value answers; a JSON-encoded list for "multiple".
     value = db.Column(db.Text, default="")

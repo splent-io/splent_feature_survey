@@ -10,7 +10,9 @@ def init_feature(app):
     from splent_framework.assets.asset_registry import register_asset
 
     register_service(app, "SurveyService", SurveyService)
-    register_asset("css", "survey.assets", order=100, subfolder="css", filename="survey.css")
+    register_asset(
+        "css", "survey.assets", order=100, subfolder="css", filename="survey.css"
+    )
 
 
 def inject_context_vars(app):

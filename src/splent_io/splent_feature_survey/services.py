@@ -77,7 +77,11 @@ class SurveyService(BaseService):
                 val = (form.get(field) or "").strip()
                 if q.required and not val:
                     errors.append(str(q.id))
-                if val and q.type == "email" and not re.match(r"^[^@\s]+@[^@\s]+\.[^@\s]+$", val):
+                if (
+                    val
+                    and q.type == "email"
+                    and not re.match(r"^[^@\s]+@[^@\s]+\.[^@\s]+$", val)
+                ):
                     errors.append(str(q.id))
                 collected[q.id] = val
         if errors:
@@ -86,7 +90,9 @@ class SurveyService(BaseService):
         db.session.add(response)
         db.session.flush()
         for qid, value in collected.items():
-            db.session.add(SurveyAnswer(response_id=response.id, question_id=qid, value=value))
+            db.session.add(
+                SurveyAnswer(response_id=response.id, question_id=qid, value=value)
+            )
         db.session.commit()
         return response, []
 
@@ -97,7 +103,9 @@ class SurveyService(BaseService):
         """Aggregate answers for the admin: per question, either the option
         counts (+ average for a scale) or the list of text answers."""
         answers = (
-            SurveyAnswer.query.join(SurveyResponse, SurveyAnswer.response_id == SurveyResponse.id)
+            SurveyAnswer.query.join(
+                SurveyResponse, SurveyAnswer.response_id == SurveyResponse.id
+            )
             .filter(SurveyResponse.survey_id == survey.id)
             .all()
         )

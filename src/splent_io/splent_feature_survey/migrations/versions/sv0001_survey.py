@@ -52,15 +52,21 @@ def upgrade():
         sa.PrimaryKeyConstraint("id"),
     )
     op.create_index("ix_survey_response_survey_id", "survey_response", ["survey_id"])
-    op.create_index("ix_survey_response_submitted_at", "survey_response", ["submitted_at"])
+    op.create_index(
+        "ix_survey_response_submitted_at", "survey_response", ["submitted_at"]
+    )
     op.create_table(
         "survey_answer",
         sa.Column("id", sa.Integer(), nullable=False),
         sa.Column("response_id", sa.Integer(), nullable=False),
         sa.Column("question_id", sa.Integer(), nullable=False),
         sa.Column("value", sa.Text(), nullable=True),
-        sa.ForeignKeyConstraint(["response_id"], ["survey_response.id"], ondelete="CASCADE"),
-        sa.ForeignKeyConstraint(["question_id"], ["survey_question.id"], ondelete="CASCADE"),
+        sa.ForeignKeyConstraint(
+            ["response_id"], ["survey_response.id"], ondelete="CASCADE"
+        ),
+        sa.ForeignKeyConstraint(
+            ["question_id"], ["survey_question.id"], ondelete="CASCADE"
+        ),
         sa.PrimaryKeyConstraint("id"),
     )
     op.create_index("ix_survey_answer_response_id", "survey_answer", ["response_id"])

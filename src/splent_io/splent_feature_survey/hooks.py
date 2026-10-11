@@ -6,7 +6,11 @@ from splent_framework.hooks.template_hooks import register_template_hook
 
 
 def surveys_admin_link():
-    active = "active" if request.endpoint and request.endpoint.startswith("survey.admin") else ""
+    active = (
+        "active"
+        if request.endpoint and request.endpoint.startswith("survey.admin")
+        else ""
+    )
     return (
         f'<li class="sidebar-item {active}">'
         f'<a class="sidebar-link" href="{url_for("survey.admin_index")}">'
