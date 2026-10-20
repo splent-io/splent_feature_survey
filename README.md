@@ -19,30 +19,39 @@ product starts. What this feature provides and requires is listed in the
 
 ## Access
 
-| Who | What they get |
-|---|---|
-| Anyone, signed in or not | The form of a published survey at `/survey/<slug>`, and 404 for an unpublished one |
-| `admin` and `staff` | Every screen under `/admin/surveys` and `/admin/questions`, to build, change and delete the surveys and read the answers, the Surveys link in the sidebar, and a preview of an unpublished survey at its address, with a notice that it is a draft and the submit button disabled |
-| Any other account | 403 on those screens, and no link in the sidebar |
+The screens under `/admin/surveys` and `/admin/questions`, where the surveys
+are built, changed and deleted and their answers are read, open for the
+accounts whose role is `admin` or `staff`, the same pair the admin dashboard
+lets in. Any other signed-in account gets 403 and does not see the Surveys
+link in the sidebar, and an anonymous visitor is sent to log in. The answers
+hold whatever the respondents typed, email addresses included, so only the
+panel reads them.
 
-A visitor who is not signed in and opens an admin screen is sent to the login
-page. The answers hold whatever the respondents typed, email addresses
-included, so only the panel reads them.
+The form of a published survey at `/survey/<slug>` stays open to everyone,
+signed in or not. An unpublished survey opens there only to the accounts the
+admin screens let in, as a preview with a notice that it is a draft and the
+submit button disabled, and nobody can answer it. Everyone else gets 404, as
+for a survey that does not exist.
 
-The roles are `PANEL_ROLES` in `routes.py`. No setting changes them, and a
-refinement cannot replace these views, because a route it adds may not
-repeat one of theirs. Another feature can decide for these screens instead
-by registering an access policy for the prefix `survey.admin` with
-`register_access_policy` (splent_framework 1.20.0), for example to let a
-group of accounts manage only this section. The policy answers True to let
-an account in, False to refuse it, or None to leave the decision to the
-roles. The sidebar link and the preview of a draft follow the roles alone,
-so an account a policy lets in opens the screens by their address.
+There is no setting for these roles, and a refinement cannot replace the
+views that check them, because it may add routes to this feature but never
+replace one of its own. Another feature can decide for these screens with an
+access policy registered for the prefix `survey.admin`
+(`register_access_policy`, splent_framework 1.20.0). The framework asks the
+policy before the roles. It answers True to let an account in, False to
+refuse it, or None to leave the decision to the roles, and the sidebar link
+and the preview of an unpublished survey follow the same answer. That is the
+way to let a group of accounts manage only this section, for example the
+people who run the questionnaires, without giving them a panel role.
+See [Access control](https://docs.splent.io/framework/access-control).
 
-The `staff` role opens every panel screen that asks for `PANEL_ROLES`, not
-only this one, so give it to an account trusted with all of them. An
-account meant to manage only this section keeps the `user` role and gets in
-through a policy.
+Without such a feature, give the person's account the staff role. Staff
+opens every panel screen that asks for `PANEL_ROLES`, not only this one, so
+a person who should run nothing but the surveys needs a policy instead.
+
+```bash
+splent feature:auth set-role someone@example.com staff
+```
 
 ## Use it in a product
 

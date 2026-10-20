@@ -54,14 +54,19 @@ def fill(slug):
 
 
 def _preview(survey):
-    """An unpublished survey, for the panel's accounts to check it.
+    """An unpublished survey, for the accounts that run the surveys to check it.
 
-    Everyone else gets 404, as for a survey that does not exist, and nobody
-    answers it before it is published. A POST gets 404 too, and the form is
-    drawn with its submit button disabled. The notice is flashed for the
-    shell to show, so it stays when a refinement overrides the template.
+    They are the accounts the admin screens let in, and asking with the admin
+    endpoint makes the preview follow an access policy another feature
+    registers for those screens. Everyone else gets 404, as for a survey that
+    does not exist, and nobody answers it before it is published. A POST gets
+    404 too, and the form is drawn with its submit button disabled. The
+    notice is flashed for the shell to show, so it stays when a refinement
+    overrides the template.
     """
-    if request.method == "POST" or not has_role(*PANEL_ROLES):
+    if request.method == "POST" or not has_role(
+        *PANEL_ROLES, endpoint="survey.admin_index"
+    ):
         abort(404)
     flash(
         _(

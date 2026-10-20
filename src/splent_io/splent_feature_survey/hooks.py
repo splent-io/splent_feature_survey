@@ -8,7 +8,12 @@ from splent_io.splent_feature_survey.routes import PANEL_ROLES
 
 
 def surveys_admin_link():
-    if not has_role(*PANEL_ROLES):
+    """Sidebar entry for the survey manager.
+
+    Drawn for the accounts the screen lets in. Asking with the endpoint the
+    link opens makes it follow an access policy another feature registers.
+    """
+    if not has_role(*PANEL_ROLES, endpoint="survey.admin_index"):
         return ""
     active = (
         "active"
