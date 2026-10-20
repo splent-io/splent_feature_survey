@@ -1,8 +1,7 @@
 """Seeder for splent_feature_survey.
 
-Ships no survey: which questionnaires a site runs is the product's decision,
-declared in its own seeders.py. See innosoft_app for the InnoSoft Days
-feedback questionnaire.
+Ships no survey. Which questionnaires a site runs is the product's decision,
+and a product that wants one seeds it from its own seeders.py.
 """
 
 from splent_framework.seeders.BaseSeeder import BaseSeeder

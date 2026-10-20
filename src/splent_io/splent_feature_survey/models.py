@@ -3,16 +3,15 @@ from datetime import datetime
 from splent_framework.db import db
 
 # Question types the builder offers. "scale" is a Likert-style rating between
-# two bounds (default 0-5, the InnoSoft questionnaire's); the choice types read
+# two bounds (0 to 5 unless the question sets its own); the choice types read
 # their options from the JSON `options` column.
 QUESTION_TYPES = ("scale", "text", "textarea", "single", "multiple", "yesno", "email")
 
 
 class Survey(db.Model):
-    """A questionnaire: an ordered set of questions with stored responses.
+    """A questionnaire, an ordered set of questions with stored responses.
 
-    The analogue of a WordPress form (Forminator/Contact Form 7) but native:
-    editors build it in the admin, visitors fill it at /survey/<slug>, and the
+    Editors build it in the admin, visitors fill it at /survey/<slug>, and the
     answers are read back in the admin with a simple aggregation.
     """
 
