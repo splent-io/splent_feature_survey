@@ -3,56 +3,113 @@
 The admin screens only asked for a login, so any registered account could
 build, change and delete the surveys and read every answer the respondents
 sent, and the sidebar offered the link to everyone. The form a respondent
-fills at /survey/<slug> stays open to everyone.
+fills at /survey/<slug> stays open to everyone. An unpublished survey
+answers 404, and nobody can answer it.
 """
+
+import re
 
 import pytest
 
 from splent_framework.db import db
 from splent_io.splent_feature_auth.repositories import UserRepository
+from splent_io.splent_feature_survey import survey_bp
 from splent_io.splent_feature_survey.models import (
     Survey,
     SurveyQuestion,
     SurveyResponse,
 )
 
-# Every admin view, as (method, path, form, what an allowed account gets).
-# The paths take the ids of the survey and the question _content() creates.
+
+# What each admin POST leaves in the database, given the state before and
+# after it (see _state) and the ids _content() created.
+def _added(before, after, ids):
+    added = [after[i] for i in set(after) - set(before)]
+    return len(added) == 1 and added[0]["title"] == "Another"
+
+
+def _renamed(before, after, ids):
+    return after[ids["survey_id"]]["title"] == "Renamed"
+
+
+def _deleted(before, after, ids):
+    return set(before) - set(after) == {ids["survey_id"]}
+
+
+def _questions(state, ids):
+    return state[ids["survey_id"]]["questions"]
+
+
+def _question_added(before, after, ids):
+    old, new = _questions(before, ids), _questions(after, ids)
+    added = [new[i] for i in set(new) - set(old)]
+    return len(added) == 1 and added[0]["prompt"] == "Anything else?"
+
+
+def _question_reworded(before, after, ids):
+    return _questions(after, ids)[ids["question_id"]]["prompt"] == "Reworded"
+
+
+def _question_deleted(before, after, ids):
+    old, new = _questions(before, ids), _questions(after, ids)
+    return set(old) - set(new) == {ids["question_id"]}
+
+
+def _reordered(before, after, ids):
+    questions = _questions(after, ids)
+    first, second = questions[ids["question_id"]], questions[ids["other_id"]]
+    return first["order"] > second["order"]
+
+
+# Every admin view, as (method, path, form, what an allowed account gets,
+# what it changes). The paths and forms take the ids of the survey and the
+# questions _content() creates.
 ADMIN_ENDPOINTS = [
-    ("GET", "/admin/surveys", None, 200),
-    ("GET", "/admin/surveys/new", None, 200),
-    ("POST", "/admin/surveys/new", {"title": "Another"}, 302),
-    ("GET", "/admin/surveys/{survey_id}/edit", None, 200),
-    ("POST", "/admin/surveys/{survey_id}/edit", {"title": "Renamed"}, 302),
-    ("POST", "/admin/surveys/{survey_id}/delete", {}, 302),
-    ("GET", "/admin/surveys/{survey_id}/questions", None, 200),
+    ("GET", "/admin/surveys", None, 200, None),
+    ("GET", "/admin/surveys/new", None, 200, None),
+    ("POST", "/admin/surveys/new", {"title": "Another"}, 302, _added),
+    ("GET", "/admin/surveys/{survey_id}/edit", None, 200, None),
+    ("POST", "/admin/surveys/{survey_id}/edit", {"title": "Renamed"}, 302, _renamed),
+    ("POST", "/admin/surveys/{survey_id}/delete", {}, 302, _deleted),
+    ("GET", "/admin/surveys/{survey_id}/questions", None, 200, None),
     (
         "POST",
         "/admin/surveys/{survey_id}/questions/add",
         {"prompt": "Anything else?", "type": "text"},
         302,
+        _question_added,
     ),
     (
         "POST",
         "/admin/questions/{question_id}/edit",
         {"prompt": "Reworded", "type": "text"},
         302,
+        _question_reworded,
     ),
-    ("POST", "/admin/questions/{question_id}/delete", {}, 302),
+    ("POST", "/admin/questions/{question_id}/delete", {}, 302, _question_deleted),
     (
         "POST",
         "/admin/surveys/{survey_id}/questions/reorder",
-        {"order": "{question_id}"},
+        {"order": "{other_id},{question_id}"},
         204,
+        _reordered,
     ),
-    ("GET", "/admin/surveys/{survey_id}/responses", None, 200),
+    ("GET", "/admin/surveys/{survey_id}/responses", None, 200, None),
 ]
+
+# Every other rule the blueprint serves, open to everyone, with an address
+# that reaches it once _content() has run.
+PUBLIC_ROUTES = {
+    ("GET", "/survey/<slug>"): "/survey/feedback",
+    ("POST", "/survey/<slug>"): "/survey/feedback",
+    ("GET", "/survey/<subfolder>/<path:filename>"): "/survey/css/survey.css",
+}
 
 ALLOWED_ROLES = ("admin", "staff")
 
 
 def _endpoint_id(endpoint):
-    method, path, _form, _status = endpoint
+    method, path, *_rest = endpoint
     return f"{method} {path}"
 
 
@@ -72,10 +129,14 @@ def _sign_in(test_client, role):
 
 
 def _content(test_client):
-    """A published survey with one question, and the ids the routes take."""
+    """A published survey with two questions and an unpublished one.
+
+    Returns the ids the routes and checks take.
+    """
     with test_client.application.app_context():
         survey = Survey(title="Feedback", slug="feedback", published=True)
-        db.session.add(survey)
+        draft = Survey(title="Next edition", slug="next-edition", published=False)
+        db.session.add_all([survey, draft])
         db.session.commit()
         question = SurveyQuestion(
             survey_id=survey.id,
@@ -84,27 +145,48 @@ def _content(test_client):
             required=False,
             order=1,
         )
-        db.session.add(question)
+        other = SurveyQuestion(
+            survey_id=survey.id,
+            prompt="Suggestions",
+            type="text",
+            required=False,
+            order=2,
+        )
+        draft_question = SurveyQuestion(
+            survey_id=draft.id,
+            prompt="Which day suits you?",
+            type="text",
+            required=False,
+            order=1,
+        )
+        db.session.add_all([question, other, draft_question])
         db.session.commit()
-        return {"survey_id": survey.id, "question_id": question.id}
+        return {
+            "survey_id": survey.id,
+            "question_id": question.id,
+            "other_id": other.id,
+            "draft_id": draft.id,
+            "draft_question_id": draft_question.id,
+        }
 
 
 def _state(test_client):
-    """Everything the admin views can change, to compare before and after."""
+    """Everything the admin views can change, by survey and question id."""
     with test_client.application.app_context():
         db.session.expire_all()
-        return sorted(
-            (
-                s.id,
-                s.title,
-                tuple((q.id, q.prompt, q.order) for q in s.questions),
-            )
+        return {
+            s.id: {
+                "title": s.title,
+                "questions": {
+                    q.id: {"prompt": q.prompt, "order": q.order} for q in s.questions
+                },
+            }
             for s in Survey.query.all()
-        )
+        }
 
 
 def _request(test_client, endpoint, ids):
-    method, path, form, _status = endpoint
+    method, path, form, *_rest = endpoint
     url = path.format(**ids)
     if method == "GET":
         return test_client.get(url)
@@ -112,23 +194,38 @@ def _request(test_client, endpoint, ids):
     return test_client.post(url, data=data)
 
 
-def test_every_admin_route_is_checked(test_client):
-    """A new admin route has to join ADMIN_ENDPOINTS, so its gate is tested."""
-    routes = set()
-    for rule in test_client.application.url_map.iter_rules():
-        if rule.endpoint.startswith("survey.") and rule.rule.startswith("/admin"):
-            for method in rule.methods - {"HEAD", "OPTIONS"}:
-                routes.add((method, rule.rule))
-    checked = {
-        (
-            method,
-            path.replace("{survey_id}", "<int:survey_id>").replace(
-                "{question_id}", "<int:question_id>"
-            ),
-        )
-        for method, path, _form, _status in ADMIN_ENDPOINTS
+def _served_routes(app):
+    """(method, rule) for every rule the blueprint serves."""
+    prefix = f"{survey_bp.name}."
+    return {
+        (method, rule.rule)
+        for rule in app.url_map.iter_rules()
+        if rule.endpoint.startswith(prefix)
+        for method in rule.methods - {"HEAD", "OPTIONS"}
     }
-    assert routes == checked
+
+
+def test_every_route_is_classified(test_client):
+    """A new route of any kind fails here until someone classifies it.
+
+    An admin route joins ADMIN_ENDPOINTS, so its gate is tested. Any other
+    route joins PUBLIC_ROUTES, so serving it to everyone is a decision.
+    """
+    gated = {
+        (method, re.sub(r"\{(\w+)\}", r"<int:\1>", path))
+        for method, path, *_rest in ADMIN_ENDPOINTS
+    }
+    assert all(rule.startswith("/admin") for _method, rule in gated)
+    assert not any(rule.startswith("/admin") for _method, rule in PUBLIC_ROUTES)
+    assert _served_routes(test_client.application) == gated | set(PUBLIC_ROUTES)
+
+
+@pytest.mark.parametrize("route", sorted(PUBLIC_ROUTES), ids=" ".join)
+def test_the_public_routes_open_without_an_account(test_client, route):
+    _content(test_client)
+    method, _rule = route
+    response = test_client.open(PUBLIC_ROUTES[route], method=method)
+    assert response.status_code == 200
 
 
 @pytest.mark.parametrize("endpoint", ADMIN_ENDPOINTS, ids=_endpoint_id)
@@ -154,14 +251,18 @@ def test_a_plain_account_is_refused(test_client, endpoint):
 @pytest.mark.parametrize("role", ALLOWED_ROLES)
 @pytest.mark.parametrize("endpoint", ADMIN_ENDPOINTS, ids=_endpoint_id)
 def test_the_panel_roles_get_in(test_client, endpoint, role):
+    _method, _path, _form, status, change = endpoint
     ids = _content(test_client)
     _sign_in(test_client, role)
     before = _state(test_client)
     response = _request(test_client, endpoint, ids)
-    assert response.status_code == endpoint[3]
-    if endpoint[0] == "POST":
+    assert response.status_code == status
+    after = _state(test_client)
+    if change is None:
+        assert after == before
+    else:
         assert "/login" not in response.headers.get("Location", "")
-        assert _state(test_client) != before
+        assert change(before, after, ids)
 
 
 def test_respondents_still_fill_the_form_without_an_account(test_client):
@@ -179,6 +280,29 @@ def test_a_plain_account_still_fills_the_form(test_client):
     _content(test_client)
     _sign_in(test_client, "user")
     assert test_client.get("/survey/feedback").status_code == 200
+
+
+@pytest.mark.parametrize("role", [None, "user"])
+def test_an_unpublished_survey_is_hidden_from_the_public(test_client, role):
+    _content(test_client)
+    if role:
+        _sign_in(test_client, role)
+    response = test_client.get("/survey/next-edition")
+    assert response.status_code == 404
+    assert b"Which day suits you?" not in response.data
+
+
+@pytest.mark.parametrize("role", [None, "user", *ALLOWED_ROLES])
+def test_nobody_answers_an_unpublished_survey(test_client, role):
+    ids = _content(test_client)
+    if role:
+        _sign_in(test_client, role)
+    response = test_client.post(
+        "/survey/next-edition", data={f"q{ids['draft_question_id']}": "Friday"}
+    )
+    assert response.status_code == 404
+    with test_client.application.app_context():
+        assert SurveyResponse.query.filter_by(survey_id=ids["draft_id"]).count() == 0
 
 
 def _sidebar_link_for(test_client, role):
