@@ -1,5 +1,4 @@
 from flask import abort, flash, redirect, render_template, request, url_for
-from flask_login import login_required
 
 from splent_io.splent_feature_survey import survey_bp
 from splent_io.splent_feature_survey.models import (
@@ -7,7 +6,11 @@ from splent_io.splent_feature_survey.models import (
     Survey,
     SurveyQuestion,
 )
+from splent_framework.decorators.decorators import role_required
 from splent_framework.services.service_locator import service_proxy
+
+# Admin and staff run the surveys and read the answers, as on the panel dashboard.
+PANEL_ROLES = ("admin", "staff")
 
 survey_service = service_proxy("SurveyService")
 
@@ -79,7 +82,7 @@ def _settings_from_form(form):
 
 
 @survey_bp.route("/admin/surveys", methods=["GET"])
-@login_required
+@role_required(*PANEL_ROLES)
 def admin_index():
     surveys = survey_service.all_ordered()
     counts = {s.id: survey_service.response_count(s) for s in surveys}
@@ -87,7 +90,7 @@ def admin_index():
 
 
 @survey_bp.route("/admin/surveys/new", methods=["GET", "POST"])
-@login_required
+@role_required(*PANEL_ROLES)
 def admin_new():
     if request.method == "POST":
         data = _settings_from_form(request.form)
@@ -105,7 +108,7 @@ def admin_new():
 
 
 @survey_bp.route("/admin/surveys/<int:survey_id>/edit", methods=["GET", "POST"])
-@login_required
+@role_required(*PANEL_ROLES)
 def admin_edit(survey_id):
     survey = _survey_or_404(survey_id)
     if request.method == "POST":
@@ -124,7 +127,7 @@ def admin_edit(survey_id):
 
 
 @survey_bp.route("/admin/surveys/<int:survey_id>/delete", methods=["POST"])
-@login_required
+@role_required(*PANEL_ROLES)
 def admin_delete(survey_id):
     from splent_framework.db import db
 
@@ -164,7 +167,7 @@ def _question_from_form(form):
 
 
 @survey_bp.route("/admin/surveys/<int:survey_id>/questions", methods=["GET"])
-@login_required
+@role_required(*PANEL_ROLES)
 def admin_questions(survey_id):
     survey = _survey_or_404(survey_id)
     return render_template(
@@ -173,7 +176,7 @@ def admin_questions(survey_id):
 
 
 @survey_bp.route("/admin/surveys/<int:survey_id>/questions/add", methods=["POST"])
-@login_required
+@role_required(*PANEL_ROLES)
 def admin_question_add(survey_id):
     survey = _survey_or_404(survey_id)
     data = _question_from_form(request.form)
@@ -186,7 +189,7 @@ def admin_question_add(survey_id):
 
 
 @survey_bp.route("/admin/questions/<int:question_id>/edit", methods=["POST"])
-@login_required
+@role_required(*PANEL_ROLES)
 def admin_question_edit(question_id):
     q = SurveyQuestion.query.get_or_404(question_id)
     data = _question_from_form(request.form)
@@ -197,7 +200,7 @@ def admin_question_edit(question_id):
 
 
 @survey_bp.route("/admin/questions/<int:question_id>/delete", methods=["POST"])
-@login_required
+@role_required(*PANEL_ROLES)
 def admin_question_delete(question_id):
     q = SurveyQuestion.query.get_or_404(question_id)
     sid = q.survey_id
@@ -207,7 +210,7 @@ def admin_question_delete(question_id):
 
 
 @survey_bp.route("/admin/surveys/<int:survey_id>/questions/reorder", methods=["POST"])
-@login_required
+@role_required(*PANEL_ROLES)
 def admin_questions_reorder(survey_id):
     survey = _survey_or_404(survey_id)
     order = request.form.get("order", "")
@@ -218,7 +221,7 @@ def admin_questions_reorder(survey_id):
 
 
 @survey_bp.route("/admin/surveys/<int:survey_id>/responses", methods=["GET"])
-@login_required
+@role_required(*PANEL_ROLES)
 def admin_responses(survey_id):
     survey = _survey_or_404(survey_id)
     return render_template(
