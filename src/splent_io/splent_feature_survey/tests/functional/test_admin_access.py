@@ -4,7 +4,8 @@ The admin screens only asked for a login, so any registered account could
 build, change and delete the surveys and read every answer the respondents
 sent, and the sidebar offered the link to everyone. The form a respondent
 fills at /survey/<slug> stays open to everyone. An unpublished survey
-answers 404, and nobody can answer it.
+answers 404 to the public, the panel's accounts still preview it there, told
+that it is a draft, and nobody can answer it.
 """
 
 import re
@@ -106,6 +107,12 @@ PUBLIC_ROUTES = {
 }
 
 ALLOWED_ROLES = ("admin", "staff")
+
+# What the page of an unpublished survey tells the panel's accounts.
+DRAFT_NOTICE = (
+    "This questionnaire is a draft and is not visible to the public. "
+    "It takes no answers until it is published."
+)
 
 
 def _endpoint_id(endpoint):
@@ -282,6 +289,14 @@ def test_a_plain_account_still_fills_the_form(test_client):
     assert test_client.get("/survey/feedback").status_code == 200
 
 
+def _draft_notice(test_client):
+    """The draft notice in the language the product answers in."""
+    from flask_babel import gettext
+
+    with test_client.application.test_request_context():
+        return gettext(DRAFT_NOTICE)
+
+
 @pytest.mark.parametrize("role", [None, "user"])
 def test_an_unpublished_survey_is_hidden_from_the_public(test_client, role):
     _content(test_client)
@@ -290,6 +305,23 @@ def test_an_unpublished_survey_is_hidden_from_the_public(test_client, role):
     response = test_client.get("/survey/next-edition")
     assert response.status_code == 404
     assert b"Which day suits you?" not in response.data
+
+
+@pytest.mark.parametrize("role", ALLOWED_ROLES)
+def test_the_panel_roles_preview_an_unpublished_survey(test_client, role):
+    _content(test_client)
+    _sign_in(test_client, role)
+    notice = _draft_notice(test_client)
+    response = test_client.get("/survey/next-edition")
+    assert response.status_code == 200
+    page = response.get_data(as_text=True)
+    assert "Which day suits you?" in page
+    assert notice in page
+    # Drawn as it will be, but it cannot be sent.
+    assert re.search(r'<button[^>]*type="submit"[^>]*\bdisabled\b', page)
+    published = test_client.get("/survey/feedback").get_data(as_text=True)
+    assert notice not in published
+    assert not re.search(r'<button[^>]*type="submit"[^>]*\bdisabled\b', published)
 
 
 @pytest.mark.parametrize("role", [None, "user", *ALLOWED_ROLES])

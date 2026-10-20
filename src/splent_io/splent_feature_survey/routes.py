@@ -1,4 +1,5 @@
 from flask import abort, flash, redirect, render_template, request, url_for
+from flask_babel import gettext as _
 
 from splent_io.splent_feature_survey import survey_bp
 from splent_io.splent_feature_survey.models import (
@@ -6,7 +7,7 @@ from splent_io.splent_feature_survey.models import (
     Survey,
     SurveyQuestion,
 )
-from splent_framework.decorators.decorators import role_required
+from splent_framework.decorators.decorators import has_role, role_required
 from splent_framework.services.service_locator import service_proxy
 
 # Admin and staff run the surveys and read the answers, as on the panel dashboard.
@@ -21,8 +22,10 @@ survey_service = service_proxy("SurveyService")
 @survey_bp.route("/survey/<slug>", methods=["GET", "POST"])
 def fill(slug):
     survey = survey_service.get_by_slug(slug)
-    if survey is None or not survey.published:
+    if survey is None:
         abort(404)
+    if not survey.published:
+        return _preview(survey)
     open_ = survey_service.is_open(survey)
 
     if request.method == "POST":
@@ -47,6 +50,33 @@ def fill(slug):
         errors=set(),
         values={},
         closed=not open_,
+    )
+
+
+def _preview(survey):
+    """An unpublished survey, for the panel's accounts to check it.
+
+    Everyone else gets 404, as for a survey that does not exist, and nobody
+    answers it before it is published. A POST gets 404 too, and the form is
+    drawn with its submit button disabled. The notice is flashed for the
+    shell to show, so it stays when a refinement overrides the template.
+    """
+    if request.method == "POST" or not has_role(*PANEL_ROLES):
+        abort(404)
+    flash(
+        _(
+            "This questionnaire is a draft and is not visible to the public. "
+            "It takes no answers until it is published."
+        ),
+        "warning",
+    )
+    return render_template(
+        "survey/fill.html",
+        survey=survey,
+        sections=survey_service.sections(survey),
+        errors=set(),
+        values={},
+        preview=True,
     )
 
 

@@ -22,7 +22,7 @@
             {% for q in questions %}{% include "survey/_field.html" %}{% endfor %}
         </fieldset>
         {% endfor %}
-        <p class="survey__actions"><button class="btn btn-primary" type="submit">{{ _('Submit') }}</button></p>
+        <p class="survey__actions"><button class="btn btn-primary" type="submit"{% if preview %} disabled{% endif %}>{{ _('Submit') }}</button></p>
     </form>
     {% endif %}
 </div>

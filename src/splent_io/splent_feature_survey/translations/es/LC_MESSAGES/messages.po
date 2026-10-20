@@ -258,3 +258,10 @@ msgstr "Aún no hay respuestas."
 msgid "This survey has no questions yet."
 msgstr "Esta encuesta aún no tiene preguntas."
 
+#: src/splent_io/splent_feature_survey/routes.py:67
+msgid ""
+"This questionnaire is a draft and is not visible to the public. It takes "
+"no answers until it is published."
+msgstr ""
+"Este cuestionario es un borrador y no es visible para el público. No "
+"admite respuestas hasta que se publique."
