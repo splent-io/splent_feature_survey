@@ -27,9 +27,20 @@ A visitor who is not signed in and opens an admin screen is sent to the login
 page. The answers hold whatever the respondents typed, email addresses
 included, so only the panel reads them.
 
-The roles are `PANEL_ROLES` in `routes.py`, the same pair the admin dashboard
-lets in. No setting changes them. A product that needs other roles refines the
-feature and gates the views itself.
+The roles are `PANEL_ROLES` in `routes.py`. No setting changes them, and a
+refinement cannot replace these views, because a route it adds may not
+repeat one of theirs. Another feature can decide for these screens instead
+by registering an access policy for the prefix `survey.admin` with
+`register_access_policy` (splent_framework 1.20.0), for example to let a
+group of accounts manage only this section. The policy answers True to let
+an account in, False to refuse it, or None to leave the decision to the
+roles. The sidebar link follows the roles alone, so an account a policy lets
+in opens the screens by their address.
+
+The `staff` role opens every panel screen that asks for `PANEL_ROLES`, not
+only this one, so give it to an account trusted with all of them. An
+account meant to manage only this section keeps the `user` role and gets in
+through a policy.
 
 ## Use it in a product
 
