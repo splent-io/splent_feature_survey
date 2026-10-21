@@ -1,5 +1,5 @@
 /* ══════════════════════════════════════════════════════════════════════════
-   splent_feature_survey — public questionnaire. Token-driven; styled by the
+   splent_feature_survey, the public questionnaire. Token-driven; styled by the
    active skin via the theme's --brand-* custom properties.
    ══════════════════════════════════════════════════════════════════════════ */
 .survey { max-width: 60rem; }
