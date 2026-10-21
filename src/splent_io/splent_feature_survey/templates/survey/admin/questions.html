@@ -30,7 +30,7 @@
     </div>
     <div class="card-footer d-flex justify-content-between">
         <button class="btn btn-outline-primary btn-sm" type="submit" form="qform{{ q.id }}">{{ _('Save') }}</button>
-        <form method="POST" action="{{ url_for('survey.admin_question_delete', question_id=q.id) }}" data-confirm="{{ _('Remove this question?') }}" onsubmit="return confirm(this.dataset.confirm)">
+        <form method="POST" action="{{ url_for('survey.admin_question_delete', question_id=q.id) }}" data-confirm="{{ _('Remove this question?') | striptags }}" onsubmit="return confirm(this.dataset.confirm)">
             <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
             <button class="btn btn-outline-danger btn-sm" type="submit">{{ _('Remove') }}</button>
         </form>

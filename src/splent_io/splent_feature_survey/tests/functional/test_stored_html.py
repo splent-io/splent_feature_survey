@@ -8,7 +8,10 @@ editor writes and drops scripts, event handlers and javascript: links.
 
 The delete buttons in the panel wrote their questions inside their inline
 confirm(), so a translation with a quote ended the script's string. The
-questions now travel in a data attribute the confirm reads.
+questions now travel in a data attribute the confirm reads. A translation
+is markup to the template, which writes it as it is, so each question goes
+through striptags, whose plain text the template then escapes, and a quote
+in it no longer ends the attribute.
 """
 
 from html.parser import HTMLParser
@@ -160,3 +163,49 @@ def test_the_question_delete_confirm_reads_its_question_as_data(test_client):
     form = _form(html, f"/admin/questions/{question_id}/delete")
     assert form["onsubmit"] == "return confirm(this.dataset.confirm)"
     assert form["data-confirm"] == _translated(test_client, REMOVE_QUESTION)
+
+
+@pytest.fixture
+def quoted_catalog(monkeypatch):
+    """A catalog that words both questions with quotes."""
+    import flask_babel
+
+    quoted = {
+        DELETE_SURVEY: 'Delete the "Feedback" survey? It can\'t be undone.',
+        REMOVE_QUESTION: 'Remove the "Anything else?" question?',
+    }
+    real = flask_babel.get_translations
+
+    class _Quoted:
+        def __init__(self, translations):
+            self._translations = translations
+
+        def ugettext(self, message):
+            return quoted.get(message) or self._translations.ugettext(message)
+
+        def __getattr__(self, name):
+            return getattr(self._translations, name)
+
+    monkeypatch.setattr(flask_babel, "get_translations", lambda: _Quoted(real()))
+    return quoted
+
+
+def test_a_quoted_translation_stays_inside_the_survey_delete_confirm(
+    test_client, quoted_catalog
+):
+    survey_id, _question_id = _survey(test_client)
+    _sign_in_as_admin(test_client)
+    html = test_client.get("/admin/surveys").get_data(as_text=True)
+    form = _form(html, f"/admin/surveys/{survey_id}/delete")
+    assert form["data-confirm"] == quoted_catalog[DELETE_SURVEY]
+
+
+def test_a_quoted_translation_stays_inside_the_question_delete_confirm(
+    test_client, quoted_catalog
+):
+    survey_id, question_id = _survey(test_client)
+    _sign_in_as_admin(test_client)
+    response = test_client.get(f"/admin/surveys/{survey_id}/questions")
+    html = response.get_data(as_text=True)
+    form = _form(html, f"/admin/questions/{question_id}/delete")
+    assert form["data-confirm"] == quoted_catalog[REMOVE_QUESTION]
