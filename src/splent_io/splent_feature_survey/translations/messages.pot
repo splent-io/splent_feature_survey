@@ -171,13 +171,11 @@ msgstr ""
 
 #: src/splent_io/splent_feature_survey/templates/survey/admin/list.html:10
 #: src/splent_io/splent_feature_survey/templates/survey/admin/list.html:20
-#: src/splent_io/splent_feature_survey/templates/survey/admin/questions.html:2
 msgid "Questions"
 msgstr ""
 
 #: src/splent_io/splent_feature_survey/templates/survey/admin/list.html:10
 #: src/splent_io/splent_feature_survey/templates/survey/admin/list.html:19
-#: src/splent_io/splent_feature_survey/templates/survey/admin/responses.html:2
 msgid "Responses"
 msgstr ""
 
@@ -197,6 +195,7 @@ msgstr ""
 msgid "No surveys yet."
 msgstr ""
 
+#: src/splent_io/splent_feature_survey/templates/survey/admin/questions.html:2
 #: src/splent_io/splent_feature_survey/templates/survey/admin/questions.html:6
 #, python-format
 msgid "Questions of %(t)s"
@@ -226,6 +225,7 @@ msgstr ""
 msgid "No questions yet. Add the first one above."
 msgstr ""
 
+#: src/splent_io/splent_feature_survey/templates/survey/admin/responses.html:2
 #: src/splent_io/splent_feature_survey/templates/survey/admin/responses.html:6
 #, python-format
 msgid "Responses to %(t)s"
