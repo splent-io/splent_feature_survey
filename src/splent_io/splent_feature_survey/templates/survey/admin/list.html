@@ -19,7 +19,7 @@
         <a href="{{ url_for('survey.admin_responses', survey_id=s.id) }}" class="btn btn-sm btn-outline-secondary">{{ _('Responses') }}</a>
         <a href="{{ url_for('survey.admin_questions', survey_id=s.id) }}" class="btn btn-sm btn-outline-secondary">{{ _('Questions') }}</a>
         <a href="{{ url_for('survey.admin_edit', survey_id=s.id) }}" class="btn btn-sm btn-outline-primary">{{ _('Settings') }}</a>
-        <form method="POST" action="{{ url_for('survey.admin_delete', survey_id=s.id) }}" class="d-inline" onsubmit="return confirm('{{ _('Delete this survey and all its responses?') }}')">
+        <form method="POST" action="{{ url_for('survey.admin_delete', survey_id=s.id) }}" class="d-inline" data-confirm="{{ _('Delete this survey and all its responses?') }}" onsubmit="return confirm(this.dataset.confirm)">
             <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
             <button class="btn btn-sm btn-outline-danger" type="submit">&times;</button>
         </form>

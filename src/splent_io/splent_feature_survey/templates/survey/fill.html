@@ -8,7 +8,7 @@
 
 {% block content %}
 <div class="container section survey">
-    {% if survey.intro %}<div class="prose survey__intro">{{ survey.intro | safe }}</div>{% endif %}
+    {% if survey.intro %}<div class="prose survey__intro">{{ survey.intro | rich_text }}</div>{% endif %}
 
     {% if closed %}
     <p class="survey__closed">{{ _('This questionnaire is closed. Thank you for your interest.') }}</p>

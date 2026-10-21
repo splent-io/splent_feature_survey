@@ -4,7 +4,7 @@
 {% block content %}
 <div class="container section survey survey--done">
     {% if survey.thank_you %}
-    <div class="prose">{{ survey.thank_you | safe }}</div>
+    <div class="prose">{{ survey.thank_you | rich_text }}</div>
     {% else %}
     <p class="survey__thanks">{{ _('Thank you. Your answers have been recorded.') }}</p>
     {% endif %}

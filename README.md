@@ -9,7 +9,10 @@ and the panel reads the answers back, counted per option and averaged for a
 scale. An unpublished survey answers 404 to everyone but the panel's
 accounts, who preview it with a notice that it is a draft, and nobody can
 answer it. A survey whose `closes_at` has passed says it is closed and takes
-no more answers. It needs `auth`.
+no more answers. The introduction and the thank you text are stored HTML,
+and the form, its preview and the thank you page draw them through the
+framework's `rich_text` filter, which keeps the formatting and drops
+scripts, event handlers and `javascript:` links. It needs `auth`.
 
 A SPLENT feature is a Python package that a product composes with others.
 Its models, routes, services, templates and hooks are registered when the
