@@ -4,9 +4,9 @@ import json
 import re
 from datetime import datetime
 
+from splent_framework.content import unique_slug
 from splent_framework.db import db
 from splent_framework.services.BaseService import BaseService
-from splent_framework.utils.text import slugify
 
 from splent_io.splent_feature_survey.models import (
     Survey,
@@ -34,15 +34,7 @@ class SurveyService(BaseService):
         return not (survey.closes_at and survey.closes_at < datetime.utcnow())
 
     def unique_slug(self, title: str, exclude_id=None) -> str:
-        base = slugify(title) or "survey"
-        slug, i = base, 2
-        while True:
-            q = Survey.query.filter_by(slug=slug)
-            if exclude_id:
-                q = q.filter(Survey.id != exclude_id)
-            if not q.first():
-                return slug
-            slug, i = f"{base}-{i}", i + 1
+        return unique_slug(Survey, title, exclude_id, fallback="survey")
 
     # ── Grouping for rendering ──────────────────────────────────────────
     @staticmethod

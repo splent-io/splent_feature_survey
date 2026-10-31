@@ -150,7 +150,7 @@ def test_the_survey_delete_confirm_reads_its_question_as_data(test_client):
     html = response.get_data(as_text=True)
     form = _form(html, f"/admin/surveys/{survey_id}/delete")
     # The script is the same in every language, and the question is its text.
-    assert form["onsubmit"] == "return confirm(this.dataset.confirm)"
+    assert "onsubmit" not in form  # the framework's data-confirm asks
     assert form["data-confirm"] == _translated(test_client, DELETE_SURVEY)
 
 
@@ -161,7 +161,7 @@ def test_the_question_delete_confirm_reads_its_question_as_data(test_client):
     assert response.status_code == 200
     html = response.get_data(as_text=True)
     form = _form(html, f"/admin/questions/{question_id}/delete")
-    assert form["onsubmit"] == "return confirm(this.dataset.confirm)"
+    assert "onsubmit" not in form  # the framework's data-confirm asks
     assert form["data-confirm"] == _translated(test_client, REMOVE_QUESTION)
 
 

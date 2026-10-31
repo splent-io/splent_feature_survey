@@ -8,10 +8,10 @@ from splent_io.splent_feature_survey.models import (
     SurveyQuestion,
 )
 from splent_framework.decorators.decorators import has_role, role_required
+from splent_framework.roles import PANEL_ROLES
 from splent_framework.services.service_locator import service_proxy
+from splent_framework.utils.form_helpers import form_int
 
-# Admin and staff run the surveys and read the answers, as on the panel dashboard.
-PANEL_ROLES = ("admin", "staff")
 
 survey_service = service_proxy("SurveyService")
 
@@ -33,7 +33,7 @@ def fill(slug):
             abort(404)
         response, errors = survey_service.submit(survey, request.form)
         if errors:
-            flash("Please answer every required question.", "danger")
+            flash(_("Please answer every required question."), "danger")
             return render_template(
                 "survey/fill.html",
                 survey=survey,
@@ -131,14 +131,14 @@ def admin_new():
     if request.method == "POST":
         data = _settings_from_form(request.form)
         if not data["title"]:
-            flash("A title is required.", "danger")
+            flash(_("A title is required."), "danger")
             return redirect(url_for("survey.admin_new"))
         from splent_framework.db import db
 
         survey = Survey(slug=survey_service.unique_slug(data["title"]), **data)
         db.session.add(survey)
         db.session.commit()
-        flash("Survey created. Now add its questions.", "success")
+        flash(_("Survey created. Now add its questions."), "success")
         return redirect(url_for("survey.admin_questions", survey_id=survey.id))
     return render_template("survey/admin/form.html", survey=None)
 
@@ -152,12 +152,12 @@ def admin_edit(survey_id):
 
         data = _settings_from_form(request.form)
         if not data["title"]:
-            flash("A title is required.", "danger")
+            flash(_("A title is required."), "danger")
             return redirect(url_for("survey.admin_edit", survey_id=survey_id))
         for k, v in data.items():
             setattr(survey, k, v)
         db.session.commit()
-        flash("Survey saved.", "success")
+        flash(_("Survey saved."), "success")
         return redirect(url_for("survey.admin_edit", survey_id=survey_id))
     return render_template("survey/admin/form.html", survey=survey)
 
@@ -170,7 +170,7 @@ def admin_delete(survey_id):
     survey = _survey_or_404(survey_id)
     db.session.delete(survey)
     db.session.commit()
-    flash("Survey removed.", "success")
+    flash(_("Survey removed."), "success")
     return redirect(url_for("survey.admin_index"))
 
 
@@ -182,8 +182,8 @@ def _question_from_form(form):
     options = {}
     if qtype == "scale":
         options = {
-            "min": int(form.get("min") or 0),
-            "max": int(form.get("max") or 5),
+            "min": form_int(form, "min", 0),
+            "max": form_int(form, "max", 5),
             "min_label": (form.get("min_label") or "").strip(),
             "max_label": (form.get("max_label") or "").strip(),
         }
@@ -217,10 +217,10 @@ def admin_question_add(survey_id):
     survey = _survey_or_404(survey_id)
     data = _question_from_form(request.form)
     if not data["prompt"]:
-        flash("The question text is required.", "danger")
+        flash(_("The question text is required."), "danger")
     else:
         survey_service.add_question(survey, **data)
-        flash("Question added.", "success")
+        flash(_("Question added."), "success")
     return redirect(url_for("survey.admin_questions", survey_id=survey_id))
 
 
@@ -231,7 +231,7 @@ def admin_question_edit(question_id):
     data = _question_from_form(request.form)
     if data["prompt"]:
         survey_service.update_question(q, **data)
-        flash("Question saved.", "success")
+        flash(_("Question saved."), "success")
     return redirect(url_for("survey.admin_questions", survey_id=q.survey_id))
 
 
@@ -241,7 +241,7 @@ def admin_question_delete(question_id):
     q = SurveyQuestion.query.get_or_404(question_id)
     sid = q.survey_id
     survey_service.delete_question(q)
-    flash("Question removed.", "success")
+    flash(_("Question removed."), "success")
     return redirect(url_for("survey.admin_questions", survey_id=sid))
 
 

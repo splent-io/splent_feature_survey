@@ -42,7 +42,7 @@
 {% endblock %}
 
 {% block scripts %}
-<script>
+<script nonce="{{ csp_nonce() }}">
 (function () {
     function apply(form) {
         var sel = form.querySelector(".q-type"); if (!sel) return;

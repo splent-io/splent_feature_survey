@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-08-16 18:40+0000\n"
+"POT-Creation-Date: 2026-10-31 18:12+0000\n"
 "PO-Revision-Date: 2026-08-16 18:40+0000\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: es\n"
@@ -17,6 +17,52 @@ msgstr ""
 "Content-Type: text/plain; charset=utf-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Generated-By: Babel 2.18.0\n"
+
+#: src/splent_io/splent_feature_survey/routes.py:36
+#: src/splent_io/splent_feature_survey/templates/survey/fill.html:16
+msgid "Please answer every required question."
+msgstr "Por favor, responde a todas las preguntas obligatorias."
+
+#: src/splent_io/splent_feature_survey/routes.py:74
+msgid ""
+"This questionnaire is a draft and is not visible to the public. It takes "
+"no answers until it is published."
+msgstr ""
+"Este cuestionario es un borrador y no es visible para el público. No "
+"admite respuestas hasta que se publique."
+
+#: src/splent_io/splent_feature_survey/routes.py:134
+#: src/splent_io/splent_feature_survey/routes.py:155
+msgid "A title is required."
+msgstr "El título es obligatorio."
+
+#: src/splent_io/splent_feature_survey/routes.py:141
+msgid "Survey created. Now add its questions."
+msgstr "Encuesta creada. Ahora añade sus preguntas."
+
+#: src/splent_io/splent_feature_survey/routes.py:160
+msgid "Survey saved."
+msgstr "Encuesta guardada."
+
+#: src/splent_io/splent_feature_survey/routes.py:173
+msgid "Survey removed."
+msgstr "Encuesta eliminada."
+
+#: src/splent_io/splent_feature_survey/routes.py:220
+msgid "The question text is required."
+msgstr "El texto de la pregunta es obligatorio."
+
+#: src/splent_io/splent_feature_survey/routes.py:223
+msgid "Question added."
+msgstr "Pregunta añadida."
+
+#: src/splent_io/splent_feature_survey/routes.py:234
+msgid "Question saved."
+msgstr "Pregunta guardada."
+
+#: src/splent_io/splent_feature_survey/routes.py:244
+msgid "Question removed."
+msgstr "Pregunta eliminada."
 
 #: src/splent_io/splent_feature_survey/templates/survey/_field.html:26
 msgid "Yes"
@@ -46,10 +92,6 @@ msgstr "Volver al sitio"
 #: src/splent_io/splent_feature_survey/templates/survey/fill.html:14
 msgid "This questionnaire is closed. Thank you for your interest."
 msgstr "Este cuestionario está cerrado. Gracias por tu interés."
-
-#: src/splent_io/splent_feature_survey/templates/survey/fill.html:16
-msgid "Please answer every required question."
-msgstr "Por favor, responde a todas las preguntas obligatorias."
 
 #: src/splent_io/splent_feature_survey/templates/survey/fill.html:25
 msgid "Submit"
@@ -138,7 +180,9 @@ msgstr "Cierra el"
 
 #: src/splent_io/splent_feature_survey/templates/survey/admin/form.html:20
 msgid "After this the form is read-only. Empty = always open."
-msgstr "A partir de aquí el formulario es de solo lectura. Vacío = siempre abierto."
+msgstr ""
+"A partir de aquí el formulario es de solo lectura. Vacío = siempre "
+"abierto."
 
 #: src/splent_io/splent_feature_survey/templates/survey/admin/form.html:23
 msgid "Published"
@@ -258,10 +302,3 @@ msgstr "Aún no hay respuestas."
 msgid "This survey has no questions yet."
 msgstr "Esta encuesta aún no tiene preguntas."
 
-#: src/splent_io/splent_feature_survey/routes.py:74
-msgid ""
-"This questionnaire is a draft and is not visible to the public. It takes "
-"no answers until it is published."
-msgstr ""
-"Este cuestionario es un borrador y no es visible para el público. No "
-"admite respuestas hasta que se publique."
