@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-08-16 18:41+0000\n"
+"POT-Creation-Date: 2026-10-31 18:12+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -16,6 +16,50 @@ msgstr ""
 "Content-Type: text/plain; charset=utf-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Generated-By: Babel 2.18.0\n"
+
+#: src/splent_io/splent_feature_survey/routes.py:36
+#: src/splent_io/splent_feature_survey/templates/survey/fill.html:16
+msgid "Please answer every required question."
+msgstr ""
+
+#: src/splent_io/splent_feature_survey/routes.py:74
+msgid ""
+"This questionnaire is a draft and is not visible to the public. It takes "
+"no answers until it is published."
+msgstr ""
+
+#: src/splent_io/splent_feature_survey/routes.py:134
+#: src/splent_io/splent_feature_survey/routes.py:155
+msgid "A title is required."
+msgstr ""
+
+#: src/splent_io/splent_feature_survey/routes.py:141
+msgid "Survey created. Now add its questions."
+msgstr ""
+
+#: src/splent_io/splent_feature_survey/routes.py:160
+msgid "Survey saved."
+msgstr ""
+
+#: src/splent_io/splent_feature_survey/routes.py:173
+msgid "Survey removed."
+msgstr ""
+
+#: src/splent_io/splent_feature_survey/routes.py:220
+msgid "The question text is required."
+msgstr ""
+
+#: src/splent_io/splent_feature_survey/routes.py:223
+msgid "Question added."
+msgstr ""
+
+#: src/splent_io/splent_feature_survey/routes.py:234
+msgid "Question saved."
+msgstr ""
+
+#: src/splent_io/splent_feature_survey/routes.py:244
+msgid "Question removed."
+msgstr ""
 
 #: src/splent_io/splent_feature_survey/templates/survey/_field.html:26
 msgid "Yes"
@@ -44,10 +88,6 @@ msgstr ""
 
 #: src/splent_io/splent_feature_survey/templates/survey/fill.html:14
 msgid "This questionnaire is closed. Thank you for your interest."
-msgstr ""
-
-#: src/splent_io/splent_feature_survey/templates/survey/fill.html:16
-msgid "Please answer every required question."
 msgstr ""
 
 #: src/splent_io/splent_feature_survey/templates/survey/fill.html:25
@@ -257,8 +297,3 @@ msgstr ""
 msgid "This survey has no questions yet."
 msgstr ""
 
-#: src/splent_io/splent_feature_survey/routes.py:74
-msgid ""
-"This questionnaire is a draft and is not visible to the public. It takes "
-"no answers until it is published."
-msgstr ""
