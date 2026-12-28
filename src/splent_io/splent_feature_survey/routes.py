@@ -7,6 +7,7 @@ from splent_io.splent_feature_survey.models import (
     Survey,
     SurveyQuestion,
 )
+from splent_framework.dates import from_field
 from splent_framework.decorators.decorators import has_role, role_required
 from splent_framework.roles import PANEL_ROLES
 from splent_framework.services.service_locator import service_proxy
@@ -97,17 +98,11 @@ def _survey_or_404(survey_id):
 
 
 def _settings_from_form(form):
-    from datetime import datetime
-
-    closes = (form.get("closes_at") or "").strip()
-    closes_at = None
-    if closes:
-        for fmt in ("%Y-%m-%dT%H:%M", "%Y-%m-%d %H:%M", "%Y-%m-%d"):
-            try:
-                closes_at = datetime.strptime(closes, fmt)
-                break
-            except ValueError:
-                continue
+    try:
+        closes_at = from_field(form.get("closes_at"))
+    except ValueError:
+        # No browser sends one, and dropping it would leave the survey open.
+        abort(400)
     return {
         "title": (form.get("title") or "").strip(),
         "intro": (form.get("intro") or "").strip(),

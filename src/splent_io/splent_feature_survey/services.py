@@ -4,6 +4,8 @@ import json
 import re
 from datetime import datetime
 
+from flask_babel import gettext as _
+
 from splent_framework.content import unique_slug
 from splent_framework.db import db
 from splent_framework.services.BaseService import BaseService
@@ -62,7 +64,7 @@ class SurveyService(BaseService):
             field = f"q{q.id}"
             if q.type == "multiple":
                 vals = [v for v in form.getlist(field) if v]
-                if q.required and not vals:
+                if (q.required and not vals) or not set(vals) <= set(_offered(q)):
                     errors.append(str(q.id))
                 collected[q.id] = json.dumps(vals, ensure_ascii=False)
             else:
@@ -74,6 +76,9 @@ class SurveyService(BaseService):
                     and q.type == "email"
                     and not re.match(r"^[^@\s]+@[^@\s]+\.[^@\s]+$", val)
                 ):
+                    errors.append(str(q.id))
+                offered = _offered(q)
+                if val and offered is not None and val not in offered:
                     errors.append(str(q.id))
                 collected[q.id] = val
         if errors:
@@ -161,6 +166,20 @@ class SurveyService(BaseService):
             if q is not None:
                 q.order = i
         db.session.commit()
+
+
+def _offered(question) -> list[str] | None:
+    """The answers the form offers for ``question``, None when it is free
+    text. Anything else did not come from the form."""
+    options = question.options or {}
+    if question.type == "scale":
+        low, high = options.get("min", 0), options.get("max", 5)
+        return [str(n) for n in range(int(low), int(high) + 1)]
+    if question.type in ("single", "multiple"):
+        return list(options.get("choices") or [])
+    if question.type == "yesno":
+        return [_("Yes"), _("No")]
+    return None
 
 
 def _loads(v):
