@@ -2,10 +2,10 @@ from __future__ import annotations
 
 import json
 import re
-from datetime import datetime
 
 from flask_babel import gettext as _
 
+from splent_framework.dates import utcnow
 from splent_framework.content import unique_slug
 from splent_framework.db import db
 from splent_framework.services.BaseService import BaseService
@@ -33,7 +33,7 @@ class SurveyService(BaseService):
     def is_open(self, survey) -> bool:
         if survey is None or not survey.published:
             return False
-        return not (survey.closes_at and survey.closes_at < datetime.utcnow())
+        return not (survey.closes_at and survey.closes_at < utcnow())
 
     def unique_slug(self, title: str, exclude_id=None) -> str:
         return unique_slug(Survey, title, exclude_id, fallback="survey")

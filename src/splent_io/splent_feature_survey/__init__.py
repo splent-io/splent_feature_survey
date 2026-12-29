@@ -13,7 +13,3 @@ def init_feature(app):
     register_asset(
         "css", "survey.assets", order=100, subfolder="css", filename="survey.css"
     )
-
-
-def inject_context_vars(app):
-    return {}

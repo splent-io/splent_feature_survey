@@ -1,5 +1,4 @@
-from datetime import datetime
-
+from splent_framework.dates import utcnow
 from splent_framework.db import db
 
 # Question types the builder offers. "scale" is a Likert-style rating between
@@ -26,7 +25,7 @@ class Survey(db.Model):
     # After this moment the form is read-only ("closed"). Empty = always open
     # while published.
     closes_at = db.Column(db.DateTime, nullable=True)
-    created_at = db.Column(db.DateTime, default=datetime.utcnow)
+    created_at = db.Column(db.DateTime, default=utcnow)
 
     questions = db.relationship(
         "SurveyQuestion",
@@ -74,7 +73,7 @@ class SurveyResponse(db.Model):
         nullable=False,
         index=True,
     )
-    submitted_at = db.Column(db.DateTime, default=datetime.utcnow, index=True)
+    submitted_at = db.Column(db.DateTime, default=utcnow, index=True)
 
     answers = db.relationship(
         "SurveyAnswer",
