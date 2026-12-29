@@ -2,9 +2,18 @@
    values (submitted form for re-render). #}
 {% set fid = 'q' ~ q.id %}
 {% set val = values.get(fid) if values else '' %}
-<div class="survey-q{{ ' survey-q--error' if (q.id|string) in errors else '' }}">
-    <label class="survey-q__label" for="{{ fid }}">{{ q.prompt }}{% if q.required %} <span class="survey-q__req" aria-hidden="true">*</span>{% endif %}</label>
-    {% if q.help %}<p class="survey-q__help">{{ q.help }}</p>{% endif %}
+{% set chosen = values.getlist(fid) if values and values.getlist is defined else [val] %}
+{# A question answered with several controls is a group named by its prompt.
+   One answered with a single control labels it. #}
+{% set group = q.type in ('scale', 'yesno', 'single', 'multiple') %}
+{% set failed = (q.id | string) in errors %}
+{% set notes = ([fid ~ '-help'] if q.help else []) + ([fid ~ '-error'] if failed else []) %}
+{% set described %}{% if notes %} aria-describedby="{{ notes | join(' ') }}"{% endif %}{% endset %}
+<div class="survey-q{{ ' survey-q--error' if failed else '' }}"{% if group %} role="{{ 'group' if q.type == 'multiple' else 'radiogroup' }}" aria-labelledby="{{ fid }}-label"{% if q.required and q.type != 'multiple' %} aria-required="true"{% endif %}{{ described }}{% endif %}>
+    {% if group %}<div class="survey-q__label" id="{{ fid }}-label">{% else %}<label class="survey-q__label" for="{{ fid }}">{% endif %}{{ q.prompt }}{% if q.required %} <span class="survey-q__req" aria-hidden="true">*</span>{% endif %}{% if group %}</div>{% else %}</label>{% endif %}
+
+    {% if q.help %}<p class="survey-q__help" id="{{ fid }}-help">{{ q.help }}</p>{% endif %}
+    {% if failed %}<p class="survey-q__error" id="{{ fid }}-error">{{ _('This question needs an answer.') }}</p>{% endif %}
 
     {% if q.type == 'scale' %}
     {% set lo = q.options.get('min', 0) %}{% set hi = q.options.get('max', 5) %}
@@ -31,16 +40,16 @@
     <div class="survey-choices survey-choices--stack">
         {% for c in q.options.get('choices', []) %}
         <label class="survey-choice">
-            <input type="{{ 'radio' if q.type == 'single' else 'checkbox' }}" name="{{ fid }}" value="{{ c }}" {{ 'required' if (q.required and q.type == 'single') else '' }}>
+            <input type="{{ 'radio' if q.type == 'single' else 'checkbox' }}" name="{{ fid }}" value="{{ c }}" {{ 'required' if (q.required and q.type == 'single') else '' }} {{ 'checked' if c in chosen else '' }}>
             {{ c }}
         </label>
         {% endfor %}
     </div>
 
     {% elif q.type == 'textarea' %}
-    <textarea class="survey-input" id="{{ fid }}" name="{{ fid }}" rows="4" {{ 'required' if q.required else '' }}>{{ val }}</textarea>
+    <textarea class="survey-input" id="{{ fid }}" name="{{ fid }}" rows="4" {{ 'required' if q.required else '' }}{% if failed %} aria-invalid="true"{% endif %}{{ described }}>{{ val }}</textarea>
 
     {% else %}
-    <input class="survey-input" id="{{ fid }}" name="{{ fid }}" type="{{ 'email' if q.type == 'email' else 'text' }}" value="{{ val }}" {{ 'required' if q.required else '' }}>
+    <input class="survey-input" id="{{ fid }}" name="{{ fid }}" type="{{ 'email' if q.type == 'email' else 'text' }}" value="{{ val }}" {{ 'required' if q.required else '' }}{% if failed %} aria-invalid="true"{% endif %}{{ described }}>
     {% endif %}
 </div>

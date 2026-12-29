@@ -302,3 +302,13 @@ msgstr "Aún no hay respuestas."
 msgid "This survey has no questions yet."
 msgstr "Esta encuesta aún no tiene preguntas."
 
+#: templates/survey/_field.html
+msgid "This question needs an answer."
+msgstr "Esta pregunta necesita respuesta."
+
+
+msgid "Lowest"
+msgstr "Mínimo"
+
+msgid "Highest"
+msgstr "Máximo"

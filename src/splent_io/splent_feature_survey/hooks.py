@@ -1,6 +1,7 @@
 """Sidebar link to the survey manager (the WordPress-plugin pattern)."""
 
 from flask import request, url_for
+from flask_babel import gettext as _
 
 from splent_framework.decorators.decorators import has_role
 from splent_framework.hooks.template_hooks import register_template_hook
@@ -24,7 +25,7 @@ def surveys_admin_link():
         f'<li class="sidebar-item {active}">'
         f'<a class="sidebar-link" href="{url_for("survey.admin_index")}">'
         '<i class="align-middle" data-feather="clipboard"></i> '
-        '<span class="align-middle">Surveys</span>'
+        f'<span class="align-middle">{_("Surveys")}</span>'
         "</a></li>"
     )
 

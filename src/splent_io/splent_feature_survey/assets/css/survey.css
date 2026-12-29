@@ -16,7 +16,9 @@
 .survey-q__label { display: block; font-weight: 600; margin-bottom: .4rem; color: var(--brand-heading, #111827); }
 .survey-q__req { color: var(--brand-danger, #b00020); }
 .survey-q__help { margin: 0 0 .5rem; font-size: .88rem; color: var(--brand-muted, #6b7280); }
-.survey-q--error .survey-q__label { color: var(--brand-danger, #b00020); }
+.survey-q--error .survey-q__label,
+.survey-q__error { color: var(--brand-danger, #b00020); }
+.survey-q__error { margin: 0 0 .5rem; font-size: .9rem; }
 
 .survey-scale { display: flex; align-items: center; gap: 1rem; flex-wrap: wrap; }
 .survey-scale__end { font-size: .85rem; color: var(--brand-muted, #6b7280); }

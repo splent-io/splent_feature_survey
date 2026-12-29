@@ -8,15 +8,15 @@
 <form method="POST" class="card">
     <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
     <div class="card-body">
-        <div class="mb-3"><label class="form-label">{{ _('Title') }} *</label>
-            <input name="title" class="form-control" required value="{{ survey.title if survey else '' }}"></div>
-        <div class="mb-3"><label class="form-label">{{ _('Intro') }}</label>
-            <textarea name="intro" class="form-control" rows="3" placeholder="{{ _('Shown above the questions. HTML allowed.') }}">{{ survey.intro if survey else '' }}</textarea></div>
-        <div class="mb-3"><label class="form-label">{{ _('Thank-you message') }}</label>
-            <textarea name="thank_you" class="form-control" rows="2" placeholder="{{ _('Shown after submitting.') }}">{{ survey.thank_you if survey else '' }}</textarea></div>
+        <div class="mb-3"><label class="form-label" for="title">{{ _('Title') }} *</label>
+            <input id="title" name="title" class="form-control" required value="{{ survey.title if survey else '' }}"></div>
+        <div class="mb-3"><label class="form-label" for="intro">{{ _('Intro') }}</label>
+            <textarea id="intro" name="intro" class="form-control" rows="3" placeholder="{{ _('Shown above the questions. HTML allowed.') }}">{{ survey.intro if survey else '' }}</textarea></div>
+        <div class="mb-3"><label class="form-label" for="thank_you">{{ _('Thank-you message') }}</label>
+            <textarea id="thank_you" name="thank_you" class="form-control" rows="2" placeholder="{{ _('Shown after submitting.') }}">{{ survey.thank_you if survey else '' }}</textarea></div>
         <div class="row g-3">
-            <div class="col-md-6"><label class="form-label">{{ _('Closes at') }}</label>
-                <input name="closes_at" type="datetime-local" class="form-control" value="{{ survey.closes_at | datetime_field if survey else '' }}">
+            <div class="col-md-6"><label class="form-label" for="closes_at">{{ _('Closes at') }}</label>
+                <input id="closes_at" name="closes_at" type="datetime-local" class="form-control" value="{{ survey.closes_at | datetime_field if survey else '' }}">
                 <div class="form-text">{{ _('After this the form is read-only. Empty = always open.') }}</div></div>
             <div class="col-md-6 d-flex align-items-end"><div class="form-check">
                 <input class="form-check-input" type="checkbox" name="published" id="pub" {{ 'checked' if (survey.published if survey else True) else '' }}>
