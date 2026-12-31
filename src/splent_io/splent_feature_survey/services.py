@@ -94,20 +94,13 @@ class SurveyService(BaseService):
         return response, []
 
     def response_count(self, survey) -> int:
-        return SurveyResponse.query.filter_by(survey_id=survey.id).count()
+        return self.repository.count_responses(survey.id)
 
     def results(self, survey):
         """Aggregate answers for the admin: per question, either the option
         counts (+ average for a scale) or the list of text answers."""
-        answers = (
-            SurveyAnswer.query.join(
-                SurveyResponse, SurveyAnswer.response_id == SurveyResponse.id
-            )
-            .filter(SurveyResponse.survey_id == survey.id)
-            .all()
-        )
         by_q = {}
-        for a in answers:
+        for a in self.repository.answers_of(survey.id):
             by_q.setdefault(a.question_id, []).append(a.value)
         out = []
         for q in survey.questions:
@@ -137,13 +130,11 @@ class SurveyService(BaseService):
         return out
 
     # ── Question CRUD ───────────────────────────────────────────────────
+    def get_question(self, question_id: int) -> SurveyQuestion | None:
+        return self.repository.get_question(question_id)
+
     def add_question(self, survey, **data) -> SurveyQuestion:
-        order = (
-            db.session.query(db.func.coalesce(db.func.max(SurveyQuestion.order), 0))
-            .filter(SurveyQuestion.survey_id == survey.id)
-            .scalar()
-            or 0
-        )
+        order = self.repository.last_question_order(survey.id)
         q = SurveyQuestion(survey_id=survey.id, order=order + 1, **data)
         db.session.add(q)
         db.session.commit()

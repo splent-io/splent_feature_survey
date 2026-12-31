@@ -2,11 +2,7 @@ from flask import abort, flash, redirect, render_template, request, url_for
 from flask_babel import gettext as _
 
 from splent_io.splent_feature_survey import survey_bp
-from splent_io.splent_feature_survey.models import (
-    QUESTION_TYPES,
-    Survey,
-    SurveyQuestion,
-)
+from splent_io.splent_feature_survey.models import QUESTION_TYPES
 from splent_framework.dates import from_field
 from splent_framework.decorators.decorators import has_role, role_required
 from splent_framework.roles import PANEL_ROLES
@@ -90,13 +86,6 @@ def _preview(survey):
 # =====================================================================
 # ADMIN
 # =====================================================================
-def _survey_or_404(survey_id):
-    survey = Survey.query.get(survey_id)
-    if survey is None:
-        abort(404)
-    return survey
-
-
 def _settings_from_form(form):
     try:
         closes_at = from_field(form.get("closes_at"))
@@ -128,11 +117,9 @@ def admin_new():
         if not data["title"]:
             flash(_("A title is required."), "danger")
             return redirect(url_for("survey.admin_new"))
-        from splent_framework.db import db
-
-        survey = Survey(slug=survey_service.unique_slug(data["title"]), **data)
-        db.session.add(survey)
-        db.session.commit()
+        survey = survey_service.create(
+            slug=survey_service.unique_slug(data["title"]), **data
+        )
         flash(_("Survey created. Now add its questions."), "success")
         return redirect(url_for("survey.admin_questions", survey_id=survey.id))
     return render_template("survey/admin/form.html", survey=None)
@@ -141,17 +128,13 @@ def admin_new():
 @survey_bp.route("/admin/surveys/<int:survey_id>/edit", methods=["GET", "POST"])
 @role_required(*PANEL_ROLES)
 def admin_edit(survey_id):
-    survey = _survey_or_404(survey_id)
+    survey = survey_service.get_or_404(survey_id)
     if request.method == "POST":
-        from splent_framework.db import db
-
         data = _settings_from_form(request.form)
         if not data["title"]:
             flash(_("A title is required."), "danger")
             return redirect(url_for("survey.admin_edit", survey_id=survey_id))
-        for k, v in data.items():
-            setattr(survey, k, v)
-        db.session.commit()
+        survey_service.update(survey_id, **data)
         flash(_("Survey saved."), "success")
         return redirect(url_for("survey.admin_edit", survey_id=survey_id))
     return render_template("survey/admin/form.html", survey=survey)
@@ -160,16 +143,20 @@ def admin_edit(survey_id):
 @survey_bp.route("/admin/surveys/<int:survey_id>/delete", methods=["POST"])
 @role_required(*PANEL_ROLES)
 def admin_delete(survey_id):
-    from splent_framework.db import db
-
-    survey = _survey_or_404(survey_id)
-    db.session.delete(survey)
-    db.session.commit()
+    if not survey_service.delete(survey_id):
+        abort(404)
     flash(_("Survey removed."), "success")
     return redirect(url_for("survey.admin_index"))
 
 
 # ── Question builder ─────────────────────────────────────────────────────
+def _question_or_404(question_id):
+    question = survey_service.get_question(question_id)
+    if question is None:
+        abort(404)
+    return question
+
+
 def _question_from_form(form):
     qtype = (form.get("type") or "scale").strip()
     if qtype not in QUESTION_TYPES:
@@ -200,7 +187,7 @@ def _question_from_form(form):
 @survey_bp.route("/admin/surveys/<int:survey_id>/questions", methods=["GET"])
 @role_required(*PANEL_ROLES)
 def admin_questions(survey_id):
-    survey = _survey_or_404(survey_id)
+    survey = survey_service.get_or_404(survey_id)
     return render_template(
         "survey/admin/questions.html", survey=survey, types=QUESTION_TYPES
     )
@@ -209,7 +196,7 @@ def admin_questions(survey_id):
 @survey_bp.route("/admin/surveys/<int:survey_id>/questions/add", methods=["POST"])
 @role_required(*PANEL_ROLES)
 def admin_question_add(survey_id):
-    survey = _survey_or_404(survey_id)
+    survey = survey_service.get_or_404(survey_id)
     data = _question_from_form(request.form)
     if not data["prompt"]:
         flash(_("The question text is required."), "danger")
@@ -222,7 +209,7 @@ def admin_question_add(survey_id):
 @survey_bp.route("/admin/questions/<int:question_id>/edit", methods=["POST"])
 @role_required(*PANEL_ROLES)
 def admin_question_edit(question_id):
-    q = SurveyQuestion.query.get_or_404(question_id)
+    q = _question_or_404(question_id)
     data = _question_from_form(request.form)
     if data["prompt"]:
         survey_service.update_question(q, **data)
@@ -233,7 +220,7 @@ def admin_question_edit(question_id):
 @survey_bp.route("/admin/questions/<int:question_id>/delete", methods=["POST"])
 @role_required(*PANEL_ROLES)
 def admin_question_delete(question_id):
-    q = SurveyQuestion.query.get_or_404(question_id)
+    q = _question_or_404(question_id)
     sid = q.survey_id
     survey_service.delete_question(q)
     flash(_("Question removed."), "success")
@@ -243,7 +230,7 @@ def admin_question_delete(question_id):
 @survey_bp.route("/admin/surveys/<int:survey_id>/questions/reorder", methods=["POST"])
 @role_required(*PANEL_ROLES)
 def admin_questions_reorder(survey_id):
-    survey = _survey_or_404(survey_id)
+    survey = survey_service.get_or_404(survey_id)
     order = request.form.get("order", "")
     ids = [x for x in order.split(",") if x.strip().isdigit()]
     if ids:
@@ -254,7 +241,7 @@ def admin_questions_reorder(survey_id):
 @survey_bp.route("/admin/surveys/<int:survey_id>/responses", methods=["GET"])
 @role_required(*PANEL_ROLES)
 def admin_responses(survey_id):
-    survey = _survey_or_404(survey_id)
+    survey = survey_service.get_or_404(survey_id)
     return render_template(
         "survey/admin/responses.html",
         survey=survey,
